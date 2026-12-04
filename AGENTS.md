@@ -37,13 +37,13 @@ If a fork does not exist yet or a push/API call returns `HTTP 403`:
 - **Stacked branches:** When multiple requested features build sequentially on the same files, stack them cleanly (ideally **1 atomic commit per branch**) so each `prev-branch...this-branch` compare URL shows strictly that single feature's diff and merging in order with merge commits produces zero conflicts.
 - **Commit messages:** Use clear, imperative subjects (`Add ...`, `Fix ...`, `Switch ...`) and concise bodies explaining non-obvious design decisions or edge cases.
 
-## 4. Local Verification Before Pushing
+## 4. Local Verification & Tests Before Pushing
 
 - Keep all editing, builds, and tests inside the default sandbox whenever possible.
 - Before committing and pushing any branch:
   1. Run the repository's existing test suite, linter, or build checks.
-  2. If no test suite exists, write and run lightweight verification checks in a scratch directory outside the repo (syntax/parse validation, invariant or round-trip tests, DOM/HTML reference checks, etc.) so untracked test debris is never committed unless tests belong in the repo.
-  3. Verify `git status` is clean and `git diff` contains no debug leftovers, stray files, or unintended edits.
+  2. **Add tests when none exist:** If the repository has no test suite (or lacks coverage for your changes), write clean, reusable tests directly on the feature branch (e.g., under `tests/` or alongside the project's standard test layout) rather than using throwaway scripts outside the repo. The human maintainer will review the tests with your feature and decide whether to merge them upstream.
+  3. Verify `git status` is clean and `git diff` contains no temporary debug leftovers or unintended edits.
 
 ## 5. Security & Sandbox Boundaries
 
