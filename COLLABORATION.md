@@ -40,7 +40,7 @@ When the agent finishes, it provides direct isolated compare URLs on `poobox-agy
 
 Each compare URL shows strictly that feature's changes in GitHub's side-by-side diff viewer.
 
-### Option B: Local Review & Live Testing (Recommended)
+### Option B: Local Review, Testing & Editing
 On your computer, add the bot's fork once as a read-only remote named `agent`:
 
 ```bash
@@ -61,38 +61,49 @@ git log --oneline main..agent/feat/<name>
 git diff main..agent/feat/<name>
 git diff agent/feat/<prev>..agent/feat/<next>
 
-# Check out the branch locally to run tests or open in a browser
-git checkout agent/feat/<name>
+# Create a local working branch from the agent's branch to run tests or edit
+git checkout -b review/<name> agent/feat/<name>
 ```
 
 ---
 
 ## 3. Merging Approved Code into Upstream (`poobox/<repo>`)
 
-### Option A: Merge From Your Terminal
-```bash
-git checkout main
-
-# Merge one branch at a time (keeps a clear merge commit per feature
-# while preserving poobox-agy-bot as commit author):
-git merge --no-ff agent/feat/<name>
-
-# Or fast-forward cleanly up to the top of an approved stack:
-git merge agent/feat/<top-branch>
-
-# Or pick a single commit out of order:
-git cherry-pick <commit-sha>
-
-# Publish to your upstream repo
-git push origin main
-```
-
-### Option B: Merge via GitHub Pull Request UI (Logged in as `poobox`)
-Because you own `poobox/<repo>`, you can open and merge cross-fork PRs directly in your browser:
+### Option A: Merge via GitHub Pull Request UI *(if you want to merge the branch as-is after review)*
+Because you own `poobox/<repo>`, you can open and merge cross-fork PRs directly in your browser without touching a terminal:
 1. Open `https://github.com/poobox/<repo>/compare` while signed in as `poobox`.
 2. Click **compare across forks**, set **head repository** to `poobox-agy-bot/<repo>`, and pick the branch.
 3. Click **Create pull request** → **Merge pull request**.
    - *Tip for stacked branches:* Merge in order using **Create a merge commit** (not *Squash and merge*) so each subsequent branch's diff automatically narrows to just its own commit without conflicts.
+
+### Option B: Pull Locally, Edit, and Merge *(if you want to modify or trim the branch before merging)*
+Use this flow when you want to test locally, adjust code, or drop files (such as agent-added tests you prefer not to keep) before landing the branch on `main`:
+
+1. **Fetch and check out an editable local branch** tracking the agent's branch:
+   ```bash
+   git fetch agent
+   git checkout -b review/<name> agent/feat/<name>
+   ```
+2. **Test, edit, or trim files** on `review/<name>`:
+   ```bash
+   # Edit code in your editor, run tests, or remove unwanted files (e.g. git rm -r tests/)
+   git status
+   git add -A
+   git commit -m "Adjust <name> before merging"
+   ```
+   - *Attribution tip:* Adding your changes as a follow-up commit keeps `poobox-agy-bot` as the author of its original commits and records your modifications under your own Git identity.
+   - *Optional cleanup:* If you want to drop, reorder, or reword commits before merging, run `git rebase -i main`.
+3. **Merge into `main`, push to `poobox/<repo>`, and clean up the local branch:**
+   ```bash
+   git checkout main
+   git pull origin main
+   git merge --no-ff review/<name>
+   git push origin main
+   git branch -d review/<name>
+   ```
+4. **Other local shortcuts** (when no edits are needed):
+   - Fast-forward straight up to the top of a reviewed stack: `git merge agent/feat/<top-branch> && git push origin main`
+   - Pull a single commit out of order: `git cherry-pick <commit-sha> && git push origin main`
 
 ---
 
